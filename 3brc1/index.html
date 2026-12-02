@@ -207,8 +207,9 @@ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=
 tb.addEventListener("click",()=>{if(MODE!=="walk"&&tour){MODE="walk";document.body.classList.remove("m-top","m-plan");fl.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.mode==="walk"));}});
 const CUT=2.3,clip=new THREE.Plane(new THREE.Vector3(0,-1,0),CUT);
 let planG=null,hidden=[],bgOld=null;
-const buildPlan=()=>{planG=new THREE.Group();const lm=new THREE.LineBasicMaterial({color:0xdbe8f8});scene.updateMatrixWorld(true);
-  scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.visible&&grpOf(o)==="shell"&&!(o.material&&o.material.transparent)){const l=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),lm);l.matrixAutoUpdate=false;l.matrix.copy(o.matrixWorld);planG.add(l);}});
+const SQ=new THREE.Matrix4().makeScale(1,0.001,1);
+const buildPlan=()=>{planG=new THREE.Group();const lm=new THREE.LineBasicMaterial({color:0xffffff});scene.updateMatrixWorld(true);
+  scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.visible&&grpOf(o)==="shell"&&!(o.material&&o.material.transparent)){const l=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),lm);l.matrixAutoUpdate=false;l.matrix.copy(SQ).multiply(o.matrixWorld);planG.add(l);}});
   planG.visible=false;scene.add(planG);};
 const enterTop=plan=>{if(!wasTop){wasTop=true;walkFov=cam.fov;r.clippingPlanes=[clip];bgOld=bgOld||scene.background;}
   const o=scene.getObjectByName("outside");if(o)o.visible=false;
