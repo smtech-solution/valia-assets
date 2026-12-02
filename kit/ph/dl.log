@@ -1,0 +1,40 @@
+OK sofa_03
+OK Sofa_01
+OK sofa_02
+OK modern_arm_chair_01
+OK mid_century_lounge_chair
+OK modern_coffee_table_01
+OK modern_coffee_table_02
+OK side_table_01
+OK side_table_tall_01
+OK potted_plant_01
+OK potted_plant_02
+OK potted_plant_04
+OK pachira_aquatica_01
+OK ceramic_vase_01
+OK ceramic_vase_03
+FAIL decorative_book_set_01 'gltf'
+OK modern_ceiling_lamp_01
+OK dining_chair_02
+OK round_wooden_table_01
+OK round_wooden_table_02
+OK bar_chair_round_01
+OK modern_wooden_cabinet
+OK drawer_cabinet
+OK ClassicNightstand_01
+OK television_02
+OK hanging_picture_frame_02
+FAIL standing_picture_frame_01 Remote end closed connection without response
+OK outdoor_table_chair_set_01
+OK planter_box_01
+TEX OK marble_01 ['Diffuse', 'nor_dx', 'nor_gl', 'blend', 'gltf', 'arm', 'AO', 'Displacement', 'Rough', 'spec', 'mtlx']
+TEX OK grey_oak_veneer_01 ['blend', 'AO', 'arm', 'Diffuse', 'Displacement', 'nor_dx', 'nor_gl', 'Rough', 'gltf', 'mtlx']
+TEX OK laminate_floor_02 ['Diffuse', 'nor_dx', 'nor_gl', 'blend', 'gltf', 'arm', 'Displacement', 'Rough', 'AO', 'mtlx']
+TEX OK fabric_pattern_07 ['nor_dx', 'col_2', 'col_1', 'nor_gl', 'blend', 'gltf', 'col_03', 'arm', 'AO', 'Rough', 'mtlx']
+TEX OK leather_white ['Diffuse', 'nor_dx', 'nor_gl', 'blend', 'gltf', 'arm', 'AO', 'Displacement', 'Rough', 'mtlx']
+TEX OK long_white_tiles ['Diffuse', 'nor_dx', 'nor_gl', 'blend', 'gltf', 'arm', 'AO', 'Displacement', 'Rough', 'mtlx']
+TEX OK floor_tiles_06 ['Diffuse', 'nor_dx', 'nor_gl', 'blend', 'gltf', 'arm', 'AO', 'Displacement', 'Rough', 'spec', 'mtlx']
+TEX OK grey_plaster_02 ['Diffuse', 'nor_dx', 'nor_gl', 'blend', 'gltf', 'Bump', 'arm', 'AO', 'Displacement', 'Rough', 'spec', 'mtlx']
+HDR OK hotel_rooftop_balcony
+HDR OK rooftop_day
+done
