@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valia 1 Bedroom walk-through</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet luxury show-apartment visit.
+   IDEA: you are standing in the apartment; the screen is the doorway.
+   PICTURE: the walkable 3D apartment fills the screen; a small plan in the corner shows where you stand.
+   COLOUR and TYPE: travertine and champagne bronze over the scene; Cormorant titles, Inter controls.
+   LAYOUT: full-bleed 3D; slim title top-left, room buttons bottom, mini-plan top-right; joystick on phones. */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#16120d;color:#f3ead9;font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.top{position:fixed;left:16px;top:14px;right:200px;pointer-events:none}
+h1{font:600 clamp(22px,3vw,34px)/1.05 "Cormorant Garamond",serif;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.sub{font-size:13px;opacity:.9;text-shadow:0 1px 6px rgba(0,0,0,.5);margin:2px 0 0}
+.panel{background:rgba(22,18,13,.62);backdrop-filter:blur(8px);border:1px solid rgba(243,234,217,.18);border-radius:14px}
+#mini{position:fixed;right:14px;top:14px;width:170px;padding:8px}
+#mini svg{width:100%;height:auto;display:block}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px;max-width:calc(100% - 28px)}
+button{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(243,234,217,.3);background:rgba(22,18,13,.4);color:#f3ead9;cursor:pointer;white-space:nowrap}
+button:hover{border-color:#c4a06a}button:focus-visible{outline:3px solid #c4a06a;outline-offset:2px}
+#help{position:fixed;left:16px;bottom:78px;padding:10px 14px;font-size:13px;max-width:330px}
+#joy{position:fixed;left:22px;bottom:96px;width:132px;height:132px;border-radius:50%;display:none;touch-action:none;background:rgba(22,18,13,.35);border:1px solid rgba(243,234,217,.35);backdrop-filter:blur(6px)}
+#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(196,160,106,.85);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+@media (pointer:coarse){#joy{display:block}#help .k{display:none}}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#16120d;z-index:5;text-align:center;padding:20px}
+#load b{font:600 30px "Cormorant Garamond",serif;display:block}
+#prog{width:220px;height:3px;background:#3a3127;margin:14px auto 0;border-radius:3px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:#c4a06a}
+.foot{position:fixed;left:16px;top:70px;font-size:12px;opacity:.75;max-width:360px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+@media(max-width:640px){.top{right:16px}#mini{top:auto;bottom:74px;right:14px;width:104px}.foot{display:none}#help{display:none}
+.bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;left:14px;right:14px;transform:none;max-width:none;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}.bar button{flex:none}
+#joy{bottom:84px;left:16px;width:120px;height:120px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Walkable 3D model of the apartment"></canvas>
+<div class="top"><h1>Valia, Dubai Creek Harbour · 1 Bedroom Type A1</h1><p class="sub">76.28 m² (821 sq ft) · built to the published floor plan</p></div>
+<p class="foot">Concept visualisation by SM Tech Services. Furniture, finishes and the view are indicative.</p>
+<div id="mini" class="panel"><svg id="plan" viewBox="-0.2 -1.65 8.25 9.05" aria-label="Plan showing where you are standing"></svg></div>
+<div id="help" class="panel"><span class="k"><b>Walk:</b> W A S D or arrow keys · <b>Look:</b> drag · </span><b>Go there:</b> double-click or tap the floor · on phones: left joystick to walk, drag to look</div>
+<div id="joy" aria-label="Joystick: push to walk"><div id="knob"></div></div>
+<div class="bar panel" role="group" aria-label="Go to a room">
+  <button data-go="entry">Entrance</button><button data-go="living">Living</button><button data-go="kitchen">Kitchen</button><button data-go="bed">Bedroom</button><button data-go="bath">Bathroom</button><button data-go="laundry">Laundry</button><button data-go="balcony">Balcony</button>
+</div>
+<div id="load"><div><b>Preparing the apartment</b><span id="lt">Loading the 3D model</span><div id="prog"><i id="pi"></i></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+// Plan metres: x east, y north (glazing at y=0, inside negative, balcony positive). three.js: X=x, Z=-y.
+const SPOT={entry:[3.92,-6.9,0],living:[2.4,-3.4,-20],kitchen:[2.2,-5.2,135],bed:[5.4,-2.6,-30],bath:[6.3,-5.55,180],laundry:[5.3,-4.6,-90],balcony:[3.9,0.75,0]};
+const ROOMS=[[0,3.9,-4.7,0,"Living"],[4.05,7.85,-4,0,"Bed"],[0,3.1,-7.2,-4.7,"Kitchen"],[3.1,4.5,-7.2,-5.1,""],[3.9,6.05,-5.1,-4.1,""],[6.15,7.85,-5.1,-4.1,""],[4.85,7.85,-7.2,-5.2,"Bath"],[0.78,7.08,0.06,1.45,"Balcony"]];
+document.getElementById("plan").innerHTML=ROOMS.map(r=>`<rect x="${r[0]}" y="${-r[3]}" width="${r[1]-r[0]}" height="${r[3]-r[2]}" fill="rgba(243,234,217,.08)" stroke="#c4a06a" stroke-width=".05"/><text x="${(r[0]+r[1])/2}" y="${-(r[2]+r[3])/2+0.12}" font-size=".38" fill="#f3ead9" text-anchor="middle" font-family="Inter">${r[4]}</text>`).join("")+'<g id="me"><path d="M0,-0.45 L0.22,0.2 L0,0.08 L-0.22,0.2Z" fill="#c4a06a"/></g>';
+const me=document.getElementById("me");
+
+// walkable grid generated from the model (5 cm cells, 0.22 m body, 1.9 m head); only cells reachable from the entrance count
+let G=null,REACH=null;
+const cell=(x,y)=>[Math.floor((x-G.x0)/G.step),Math.floor((y-G.y0)/G.step)];
+const ok=(x,y)=>{if(!REACH)return false;const[i,j]=cell(x,y);return i>=0&&j>=0&&i<G.nx&&j<G.ny&&REACH[j*G.nx+i]===1;};
+const near=(x,y)=>{let b=null,bd=9e9;for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++)if(REACH[j*G.nx+i]){const cx=G.x0+(i+.5)*G.step,cy=G.y0+(j+.5)*G.step,d=(cx-x)**2+(cy-y)**2;if(d<bd){bd=d;b=[cx,cy];}}return b;};
+
+const canvas=document.getElementById("c");
+const r=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:false});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xd8dde0);
+const cam=new THREE.PerspectiveCamera(70,1,0.1,40);
+const EYE=1.6;let px=3.92,py=-6.9,yaw=0,pitch=-2,target=null;
+const tl=new THREE.TextureLoader();
+let done=0;const NEED=4;const step=()=>{done++;document.getElementById("pi").style.width=(done/NEED*100)+"%";if(done>=NEED){bakeMirrors();document.getElementById("load").style.display="none";}};
+const lmTex=u=>tl.load(u,t=>{t.encoding=THREE.sRGBEncoding;t.flipY=false;t.anisotropy=r.capabilities.getMaxAnisotropy();step();});
+const LM={shell:lmTex("site/lm_shell.jpg"),furn:lmTex("site/lm_furn.jpg")};
+// outside view on a sphere well inside the far plane
+tl.load("site/outside.jpg",t=>{t.encoding=THREE.sRGBEncoding;const g=new THREE.SphereGeometry(30,64,32);g.scale(-1,1,1);
+  const s=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,depthWrite:false}));s.rotation.y=Math.PI/2;s.position.set(3.9,1.5,-0.7);s.renderOrder=-1;scene.add(s);});
+fetch("walk.json").then(x=>x.json()).then(w=>{G=w;const A=new Uint8Array(w.nx*w.ny);
+  const[si,sj]=cell(3.92,-6.9);const st=[[si,sj]];
+  while(st.length){const[i,j]=st.pop();if(i<0||j<0||i>=w.nx||j>=w.ny)continue;const k=j*w.nx+i;if(A[k]||w.rows[j][i]!=="1")continue;A[k]=1;st.push([i+1,j],[i-1,j],[i,j+1],[i,j-1]);}
+  REACH=A;for(const k in SPOT){const p=near(SPOT[k][0],SPOT[k][1]);if(p){SPOT[k][0]=p[0];SPOT[k][1]=p[1];}}const e=SPOT.entry;px=e[0];py=e[1];step();});
+
+const MIRRORS=[];
+// mirrors: a reflection captured once from each mirror once everything has loaded
+const bakeMirrors=()=>{for(const o of MIRRORS){const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+  const nrm=sz.x<sz.z?new THREE.Vector3(Math.sign(px-c.x)||1,0,0):new THREE.Vector3(0,0,Math.sign(-py-c.z)||1);
+  const rt=new THREE.WebGLCubeRenderTarget(512,{encoding:THREE.sRGBEncoding,generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter});
+  const cc=new THREE.CubeCamera(0.05,40,rt);cc.position.copy(c).addScaledVector(nrm,0.02);scene.add(cc);o.visible=false;cc.update(r,scene);o.visible=true;scene.remove(cc);
+  o.material=new THREE.MeshBasicMaterial({envMap:rt.texture,color:0xe9eeee,reflectivity:1});}};
+const grpOf=o=>{for(let p=o;p;p=p.parent)if(p.userData&&p.userData.grp)return p.userData.grp;return "furn";};
+const conv=(o)=>{const m=o.material,n=(m.name||"").toLowerCase(),g=grpOf(o);
+  if(n==="glazing")return new THREE.MeshBasicMaterial({color:0xdfe8ea,transparent:true,opacity:0.08,depthWrite:false});
+  if(n==="sheer")return new THREE.MeshBasicMaterial({color:0xf4efe6,transparent:true,opacity:0.6,side:THREE.DoubleSide,depthWrite:false});
+  if(n==="led")return new THREE.MeshBasicMaterial({color:0xfff2dc});
+  if(n==="mirror"){MIRRORS.push(o);return new THREE.MeshBasicMaterial({color:0x9aa2a6});}
+  const b=new THREE.MeshBasicMaterial({map:m.map||null,color:m.color?m.color.clone():new THREE.Color(1,1,1),side:g==="shell"?THREE.DoubleSide:m.side,alphaTest:m.alphaTest||(m.transparent?0.5:0),transparent:false});
+  if(g!=="nobake"&&o.geometry.attributes.uv2){b.lightMap=LM[g];b.lightMapIntensity=4;}
+  else b.color.multiplyScalar(0.92);
+  if(m.transmission>0.5||(m.transparent&&m.opacity<0.6)){b.transparent=true;b.opacity=Math.min(m.opacity,0.35);b.depthWrite=false;}
+  return b;};
+new THREE.GLTFLoader().load("model.json",g=>{
+  g.scene.traverse(o=>{if(!o.isMesh)return;
+    if(o.geometry.attributes.uv2===undefined&&o.geometry.attributes.uv1)o.geometry.setAttribute("uv2",o.geometry.attributes.uv1);
+    const mm=conv(o);o.material.dispose();o.material=mm;if(mm.transparent)o.renderOrder=2;});
+  scene.add(g.scene);step();document.getElementById("lt").textContent="Lighting the rooms";
+},e=>{if(e.total)document.getElementById("pi").style.width=(e.loaded/e.total*60)+"%";},()=>{document.getElementById("lt").textContent="The model could not load. Please refresh.";});
+
+const size=()=>{r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?85:70;cam.updateProjectionMatrix();};addEventListener("resize",size);size();
+const keys={};addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();target=null;});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+let down=false,lx=0,ly=0,moved=0;
+canvas.addEventListener("pointerdown",e=>{down=true;lx=e.clientX;ly=e.clientY;moved=0;canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing";});
+canvas.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-lx,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*0.18;pitch=Math.max(-70,Math.min(60,pitch-dy*0.18));lx=e.clientX;ly=e.clientY;});
+const go=e=>{const ndc=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);const rc=new THREE.Raycaster();rc.setFromCamera(ndc,cam);
+  const t=-rc.ray.origin.y/rc.ray.direction.y;if(!(t>0))return;const p=rc.ray.origin.clone().addScaledVector(rc.ray.direction,t);
+  const q=ok(p.x,-p.z)?[p.x,-p.z]:null;if(q)target=q;};
+canvas.addEventListener("pointerup",e=>{down=false;canvas.style.cursor="grab";if(e.pointerType!=="mouse"&&moved<8)go(e);});
+canvas.addEventListener("dblclick",go);
+canvas.addEventListener("wheel",e=>{cam.fov=Math.max(40,Math.min(95,cam.fov+e.deltaY*0.03));cam.updateProjectionMatrix();},{passive:true});
+let jx=0,jy=0;const joy=document.getElementById("joy"),knob=document.getElementById("knob");
+const jset=e=>{const b=joy.getBoundingClientRect(),R=b.width/2;let dx=e.clientX-(b.left+R),dy=e.clientY-(b.top+R);const d=Math.hypot(dx,dy),m=R-20;if(d>m){dx*=m/d;dy*=m/d;}
+  knob.style.transform=`translate(${dx}px,${dy}px)`;jx=dx/m;jy=-dy/m;target=null;};
+joy.addEventListener("pointerdown",e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);jset(e);});
+joy.addEventListener("pointermove",e=>{if(joy.hasPointerCapture(e.pointerId))jset(e);});
+["pointerup","pointercancel"].forEach(ev=>joy.addEventListener(ev,()=>{jx=jy=0;knob.style.transform="";}));
+// room buttons jump straight there (rooms behind doors are reached instantly; walking still works everywhere)
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const s=SPOT[b.dataset.go];px=s[0];py=s[1];yaw=s[2];pitch=-4;target=null;}));
+const tryMove=(nx,ny)=>{if(ok(nx,ny)){px=nx;py=ny;return true}if(ok(nx,py)){px=nx;return true}if(ok(px,ny)){py=ny;return true}return false};
+window.__go=(k)=>{const s=SPOT[k];px=s[0];py=s[1];yaw=s[2];pitch=-4;};window.__ready=()=>done>=NEED;
+let last=performance.now();
+r.setAnimationLoop(now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;const sp=1.6*dt;
+  const f=((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0)+jy,st=(keys.d?1:0)-(keys.a?1:0)+jx;
+  yaw+=((keys.arrowleft||keys.q)?1:0)*90*dt-((keys.arrowright||keys.e)?1:0)*90*dt;
+  const yr=THREE.MathUtils.degToRad(yaw),fx=-Math.sin(yr),fy=Math.cos(yr);
+  if(Math.abs(f)>0.05||Math.abs(st)>0.05)tryMove(px+(fx*f+fy*st)*sp,py+(fy*f-fx*st)*sp);
+  else if(target){const dx=target[0]-px,dy=target[1]-py,d=Math.hypot(dx,dy);if(d<0.05)target=null;else if(!tryMove(px+dx/d*Math.min(d,sp),py+dy/d*Math.min(d,sp)))target=null;}
+  cam.position.set(px,EYE,-py);const pr=THREE.MathUtils.degToRad(pitch);
+  cam.lookAt(px+fx*Math.cos(pr),EYE+Math.sin(pr),-(py+fy*Math.cos(pr)));
+  me.setAttribute("transform",`translate(${px},${-py}) rotate(${-yaw})`);
+  r.render(scene,cam);});
+}
+</script>
+</body>
+</html>
