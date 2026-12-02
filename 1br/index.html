@@ -65,6 +65,27 @@ const cell=(x,y)=>[Math.floor((x-G.x0)/G.step),Math.floor((y-G.y0)/G.step)];
 const ok=(x,y)=>{if(!REACH)return false;const[i,j]=cell(x,y);return i>=0&&j>=0&&i<G.nx&&j<G.ny&&REACH[j*G.nx+i]===1;};
 const near=(x,y)=>{let b=null,bd=9e9;for(let j=0;j<G.ny;j++)for(let i=0;i<G.nx;i++)if(REACH[j*G.nx+i]){const cx=G.x0+(i+.5)*G.step,cy=G.y0+(j+.5)*G.step,d=(cx-x)**2+(cy-y)**2;if(d<bd){bd=d;b=[cx,cy];}}return b;};
 
+// route planner: shortest walkable path on the grid (no corner cutting), straightened where the line of sight is clear
+const free=(i,j)=>i>=0&&j>=0&&i<G.nx&&j<G.ny&&REACH[j*G.nx+i]===1;
+const cc=k=>{const i=k%G.nx;return[G.x0+(i+.5)*G.step,G.y0+((k-i)/G.nx+.5)*G.step];};
+const los=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/(G.step*0.4)));for(let m=0;m<=n;m++){if(!ok(a[0]+(b[0]-a[0])*m/n,a[1]+(b[1]-a[1])*m/n))return false;}return true;};
+const findPath=(sx,sy,tx,ty)=>{if(!REACH)return null;let[si,sj]=cell(sx,sy);if(!free(si,sj)){const p=near(sx,sy);[si,sj]=cell(p[0],p[1]);}
+  let[ti,tj]=cell(tx,ty);if(!free(ti,tj)){const p=near(tx,ty);[ti,tj]=cell(p[0],p[1]);tx=p[0];ty=p[1];}
+  const N=G.nx*G.ny,prev=new Int32Array(N).fill(-1),q=new Int32Array(N);const s0=sj*G.nx+si,goal=tj*G.nx+ti;let h=0,t=0;prev[s0]=s0;q[t++]=s0;
+  const DD=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  while(h<t){const k=q[h++];if(k===goal)break;const i=k%G.nx,j=(k-i)/G.nx;
+    for(const[di,dj]of DD){const a=i+di,b=j+dj;if(!free(a,b)||(di&&dj&&(!free(i+di,j)||!free(i,j+dj))))continue;const kk=b*G.nx+a;if(prev[kk]!==-1)continue;prev[kk]=k;q[t++]=kk;}}
+  if(prev[goal]===-1)return null;const cs=[];for(let k=goal;;k=prev[k]){cs.push(k);if(k===s0)break;}cs.reverse();
+  const P=[[sx,sy],...cs.slice(1,-1).map(cc),[tx,ty]];const out=[P[0]];let a=0;
+  while(a<P.length-1){let b=P.length-1;while(b>a+1&&!los(P[a],P[b]))b--;out.push(P[b]);a=b;}
+  return out;};
+let route=null;
+const angTo=(a,b)=>{let d=((b-a)%360+540)%360-180;return a+d;};
+const startRoute=(tx,ty,endYaw)=>{const P=findPath(px,py,tx,ty);if(!P){return false;}
+  const seg=[];let L=0;for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(d);L+=d;}
+  if(L<0.02&&endYaw===null)return true;
+  route={P,seg,L,t:0,T:Math.min(6,0.9+L/1.5),endYaw,startPitch:pitch};target=null;return true;};
+const along=(s)=>{const R=route;let i=0;while(i<R.seg.length-1&&s>R.seg[i]){s-=R.seg[i];i++;}const a=R.P[i],b=R.P[i+1],f=R.seg[i]?Math.min(1,s/R.seg[i]):1;return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];};
 const canvas=document.getElementById("c");
 const r=new THREE.WebGLRenderer({canvas,antialias:true,logarithmicDepthBuffer:false});r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputEncoding=THREE.sRGBEncoding;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xd8dde0);
@@ -108,33 +129,40 @@ new THREE.GLTFLoader().load("model.json",g=>{
 },e=>{if(e.total)document.getElementById("pi").style.width=(e.loaded/e.total*60)+"%";},()=>{document.getElementById("lt").textContent="The model could not load. Please refresh.";});
 
 const size=()=>{r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?85:70;cam.updateProjectionMatrix();};addEventListener("resize",size);size();
-const keys={};addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();target=null;});
+const keys={};addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;route=null;if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(e.key.toLowerCase()))e.preventDefault();target=null;});
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 let down=false,lx=0,ly=0,moved=0;
 canvas.addEventListener("pointerdown",e=>{down=true;lx=e.clientX;ly=e.clientY;moved=0;canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing";});
-canvas.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-lx,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*0.18;pitch=Math.max(-70,Math.min(60,pitch-dy*0.18));lx=e.clientX;ly=e.clientY;});
+canvas.addEventListener("pointermove",e=>{if(!down)return;if(route&&moved>8)route=null;const dx=e.clientX-lx,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*0.18;pitch=Math.max(-70,Math.min(60,pitch-dy*0.18));lx=e.clientX;ly=e.clientY;});
 const go=e=>{const ndc=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);const rc=new THREE.Raycaster();rc.setFromCamera(ndc,cam);
   const t=-rc.ray.origin.y/rc.ray.direction.y;if(!(t>0))return;const p=rc.ray.origin.clone().addScaledVector(rc.ray.direction,t);
-  const q=ok(p.x,-p.z)?[p.x,-p.z]:null;if(q)target=q;};
+  if(ok(p.x,-p.z))startRoute(p.x,-p.z,null);};
 canvas.addEventListener("pointerup",e=>{down=false;canvas.style.cursor="grab";if(e.pointerType!=="mouse"&&moved<8)go(e);});
 canvas.addEventListener("dblclick",go);
 canvas.addEventListener("wheel",e=>{cam.fov=Math.max(40,Math.min(95,cam.fov+e.deltaY*0.03));cam.updateProjectionMatrix();},{passive:true});
 let jx=0,jy=0;const joy=document.getElementById("joy"),knob=document.getElementById("knob");
 const jset=e=>{const b=joy.getBoundingClientRect(),R=b.width/2;let dx=e.clientX-(b.left+R),dy=e.clientY-(b.top+R);const d=Math.hypot(dx,dy),m=R-20;if(d>m){dx*=m/d;dy*=m/d;}
-  knob.style.transform=`translate(${dx}px,${dy}px)`;jx=dx/m;jy=-dy/m;target=null;};
+  knob.style.transform=`translate(${dx}px,${dy}px)`;jx=dx/m;jy=-dy/m;target=null;route=null;};
 joy.addEventListener("pointerdown",e=>{e.preventDefault();joy.setPointerCapture(e.pointerId);jset(e);});
 joy.addEventListener("pointermove",e=>{if(joy.hasPointerCapture(e.pointerId))jset(e);});
 ["pointerup","pointercancel"].forEach(ev=>joy.addEventListener(ev,()=>{jx=jy=0;knob.style.transform="";}));
 // room buttons jump straight there (rooms behind doors are reached instantly; walking still works everywhere)
-document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const s=SPOT[b.dataset.go];px=s[0];py=s[1];yaw=s[2];pitch=-4;target=null;}));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const s=SPOT[b.dataset.go];if(!startRoute(s[0],s[1],s[2])){px=s[0];py=s[1];yaw=s[2];pitch=-4;}}));
 const tryMove=(nx,ny)=>{if(ok(nx,ny)){px=nx;py=ny;return true}if(ok(nx,py)){px=nx;return true}if(ok(px,ny)){py=ny;return true}return false};
-window.__go=(k)=>{const s=SPOT[k];px=s[0];py=s[1];yaw=s[2];pitch=-4;};window.__ready=()=>done>=NEED;
+window.__go=(k)=>{const s=SPOT[k];px=s[0];py=s[1];yaw=s[2];pitch=-4;};window.__state=()=>({px,py,yaw,ok:ok(px,py),moving:!!route});window.__ready=()=>done>=NEED;
 let last=performance.now();
 r.setAnimationLoop(now=>{const dt=Math.min(0.05,(now-last)/1000);last=now;const sp=1.6*dt;
   const f=((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0)+jy,st=(keys.d?1:0)-(keys.a?1:0)+jx;
   yaw+=((keys.arrowleft||keys.q)?1:0)*90*dt-((keys.arrowright||keys.e)?1:0)*90*dt;
   const yr=THREE.MathUtils.degToRad(yaw),fx=-Math.sin(yr),fy=Math.cos(yr);
-  if(Math.abs(f)>0.05||Math.abs(st)>0.05)tryMove(px+(fx*f+fy*st)*sp,py+(fy*f-fx*st)*sp);
+  if(route){const R=route;R.t+=dt;const u=Math.min(1,R.t/R.T),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,sd=e*R.L;
+    const p=along(sd);px=p[0];py=p[1];
+    const la=along(Math.min(R.L,sd+0.9)),dx=la[0]-px,dy=la[1]-py;let want=yaw;
+    if(Math.hypot(dx,dy)>0.05)want=Math.atan2(-dx,dy)*180/Math.PI;
+    if(R.endYaw!==null){const w=Math.min(1,Math.max(0,(R.L-sd)/1.2));want=angTo(R.endYaw,want);want=R.endYaw+(want-R.endYaw)*w;}
+    yaw=angTo(want,yaw);yaw+=(angTo(yaw,want)-yaw)*(1-Math.exp(-dt*(u>=1?8:4)));pitch+=(-4-pitch)*(1-Math.exp(-dt*3));
+    if(u>=1&&(R.endYaw===null||Math.abs(angTo(yaw,R.endYaw)-yaw)<0.5)){if(R.endYaw!==null)yaw=R.endYaw;route=null;}}
+  else if(Math.abs(f)>0.05||Math.abs(st)>0.05)tryMove(px+(fx*f+fy*st)*sp,py+(fy*f-fx*st)*sp);
   else if(target){const dx=target[0]-px,dy=target[1]-py,d=Math.hypot(dx,dy);if(d<0.05)target=null;else if(!tryMove(px+dx/d*Math.min(d,sp),py+dy/d*Math.min(d,sp)))target=null;}
   cam.position.set(px,EYE,-py);const pr=THREE.MathUtils.degToRad(pitch);
   cam.lookAt(px+fx*Math.cos(pr),EYE+Math.sin(pr),-(py+fy*Math.cos(pr)));
