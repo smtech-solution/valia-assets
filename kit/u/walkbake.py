@@ -5,7 +5,7 @@ A = dict(a.split("=", 1) for a in sys.argv[sys.argv.index("--") + 1:])
 g = A["grp"]; res = int(A.get("res", 2048)); spp = int(A.get("spp", 64))
 bpy.ops.wm.open_mainfile(filepath=os.environ["UD"] + "/prep.blend")
 sc = bpy.context.scene; vl = bpy.context.view_layer
-sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = spp; sc.cycles.use_denoising = False
+sc.render.engine = "CYCLES"; sc.cycles.device = "CPU"; sc.cycles.samples = spp; sc.cycles.use_denoising = bool(int(A.get("denoise", 0)))
 sc.cycles.max_bounces = 6; sc.cycles.sample_clamp_indirect = 6.0
 img = bpy.data.images.new(f"lm_{g}", res, res, float_buffer=True)
 objs = [o for o in sc.objects if o.type == "MESH" and o.get("grp") == g]
