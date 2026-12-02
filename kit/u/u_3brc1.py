@@ -34,7 +34,7 @@ FL = [("a", 3.26, 8.20, -9.10, -0.83), ("b", 8.20, 11.86, -9.10, -0.83), ("c", 1
 for n, a, b, c, d in FL:
     slab(f"FLR_{n}", a, b, c, d, -0.20, 0.0, M["floor"]); slab(f"CEIL_{n}", a, b, c, d, CH, CH + 0.20, M["ceil"])
 for n, a, b, c, d in (("bt", 7.66, 10.47, -6.54, -4.94), ("pw", 7.66, 10.47, -7.73, -6.63), ("mb", 6.11, 9.03, -13.48, -11.70), ("db", 13.10, 15.64, -9.03, -7.93)):
-    slab(f"FLR_{n}", a, b, c, d, 0.0, 0.006, M["bathfloor"])
+    slab(f"FLR_{n}", a, b, c, d, 0.003, 0.006, M["bathfloor"])
 # ------------------------------------------------ envelope: west glazing to the main balcony, north glazing (kitchen corner, bedroom 2, bedroom 3)
 W("kcorner", 3.26, 3.46, -0.99, -0.79)
 glaze_y("W", 3.36, -8.36, -0.99, 5, open_bays=(2,)); LN("W", 3.26, 3.42, -8.36, -0.99)
@@ -58,10 +58,10 @@ W("mw1", 1.21, 1.42, -10.47, -9.42); glaze_y("MW", 1.30, -12.92, -10.47, 2, open
 W("ms", 1.21, 9.44, -13.69, -13.48)
 W("m_wiw", 5.37, 5.48, -13.48, -10.92)
 W("mbn1", 5.48, 7.46, -11.70, -11.55); HD("mbath", 7.46, 8.45, -11.70, -11.55); W("mbn2", 8.45, 8.70, -11.70, -11.55); W("mbn3", 8.70, 9.03, -11.70, -11.64)
-W("mbe", 9.03, 9.44, -13.48, -11.64); W("mb_niche", 5.48, 6.11, -13.48, -11.70); W("mb_stub", 7.15, 7.26, -13.48, -12.94)
+W("mbe", 9.03, 9.44, -13.48, -11.64); W("mb_niche", 5.48, 6.11, -13.48, -11.70); W("mb_stub", 7.15, 7.26, -13.472, -12.94)
 # bath / powder / kitchen side
 W("kb", 8.16, 8.25, -4.81, -0.99); W("kduct", 7.57, 8.16, -1.62, -0.99)
-W("bn", 7.55, 10.58, -4.94, -4.81); W("bw", 7.55, 7.66, -7.82, -4.94); W("bniche", 7.66, 8.74, -5.37, -4.94)
+W("bn", 7.55, 10.58, -4.94, -4.81); W("bw", 7.55, 7.66, -7.82, -4.94); W("bniche", 7.668, 8.74, -5.37, -4.948)
 W("be0", 10.47, 10.58, -4.81, -4.20); W("be1", 10.47, 10.58, -5.48, -4.94); HD("bath", 10.47, 10.58, -6.47, -5.48); W("be2", 10.47, 10.58, -7.82, -6.47)
 W("bp", 7.66, 10.47, -6.63, -6.54); W("ps1", 7.66, 8.38, -7.82, -7.73); HD("powder", 8.38, 9.39, -7.82, -7.73); W("ps2", 9.39, 10.47, -7.82, -7.73)
 # bedroom doors, vestibule, maid, laundry
@@ -75,19 +75,21 @@ clad("PW", 7.66, 10.47, -7.73, -6.63, gaps=(("s", 8.38, 9.39),))
 clad("MB", 6.11, 9.03, -13.48, -11.70, gaps=(("n", 7.46, 8.45),))
 clad("DB", 13.10, 15.64, -9.03, -7.93, gaps=(("n", 13.80, 14.76),))
 # ------------------------------------------------ balconies
-slab("BAL_floor", 1.70, 3.26, -8.36, -0.79, -0.25, -0.05, M["balfloor"]); slab("BAL_threshold", 3.26, 3.30, -8.36, -0.99, -0.05, 0.0, M["frame"])
+slab("BAL_floor", 1.70, 3.26, -8.36, -0.79, -0.25, -0.05, M["balfloor"]); slab("BAL_threshold", 3.22, 3.26, -8.36, -0.99, -0.048, -0.002, M["frame"])
 slab("BAL_soffit", 1.70, 3.26, -8.36, -0.79, CH, CH + 0.25, M["lacquer"])
 slab("BAL_glass_w", 1.725, 1.737, -8.348, -0.802, -0.05, 1.04, M["glass"], part="BALUSTRADE"); slab("BAL_rail_w", 1.715, 1.747, -8.348, -0.802, 1.04, 1.08, M["bronze"], part="BALUSTRADE", bev=0.004)
 slab("BAL_glass_n", 1.747, 3.25, -0.814, -0.802, -0.05, 1.04, M["glass"], part="BALUSTRADE"); slab("BAL_rail_n", 1.747, 3.25, -0.822, -0.792, 1.04, 1.08, M["bronze"], part="BALUSTRADE", bev=0.004)
 slab("BAL_glass_s", 1.747, 3.27, -8.348, -8.336, -0.05, 1.04, M["glass"], part="BALUSTRADE"); slab("BAL_rail_s", 1.747, 3.27, -8.358, -8.328, 1.04, 1.08, M["bronze"], part="BALUSTRADE", bev=0.004)
-slab("BAL_floor2", -0.36, 1.20, -13.69, -10.47, -0.25, -0.05, M["balfloor"]); slab("BAL_threshold2", 1.20, 1.21, -12.92, -10.47, -0.05, 0.0, M["frame"])
-slab("BAL_wall2_n", -0.36, 1.21, -10.47, -10.27, -0.25, CH, M["lacquer"]); slab("BAL_soffit2", -0.36, 1.21, -13.69, -10.47, CH, CH + 0.25, M["lacquer"])
+slab("BAL_floor2", -0.36, 1.20, -13.69, -10.47, -0.25, -0.05, M["balfloor"]); slab("BAL_threshold2", 1.19, 1.20, -12.92, -10.47, -0.048, -0.002, M["frame"])
+slab("BAL_wall2_n", -0.36, 1.21, -10.47, -10.27, -0.25, CH, M["lacquer"]); slab("BAL_soffit2", -0.36, 1.20, -13.69, -10.47, CH, CH + 0.25, M["lacquer"])
 slab("BAL2_glass_w", -0.335, -0.323, -13.668, -10.47, -0.05, 1.04, M["glass"], part="BALUSTRADE2"); slab("BAL2_rail_w", -0.345, -0.313, -13.668, -10.47, 1.04, 1.08, M["bronze"], part="BALUSTRADE2", bev=0.004)
 slab("BAL2_glass_s", -0.313, 1.20, -13.668, -13.656, -0.05, 1.04, M["glass"], part="BALUSTRADE2"); slab("BAL2_rail_s", -0.313, 1.20, -13.678, -13.646, 1.04, 1.08, M["bronze"], part="BALUSTRADE2", bev=0.004)
 put(asset("outdoor_table_chair_set_01", "BALCONY_set"), 2.48, -4.60, -0.05 + 0.0005, rot=0)
 put(asset("potted_plant_01", "PLANT_bal_n"), 2.40, -1.30, -0.05 + 0.0005); put(asset("potted_plant_01", "PLANT_bal_s"), 2.40, -7.80, -0.05 + 0.0005)
 put(asset("potted_plant_01", "PLANT_bal2"), 0.25, -13.15, -0.05 + 0.0005)
-# sheers
+# sheers (ceiling curtain pockets above each track, as in the other units)
+slab("POCKET_W", 3.42, 3.75, -8.36, -0.99, GZ, CH, M["ceil"]); slab("POCKET_B2", 8.81, 11.21, -1.30, -0.99, GZ, CH, M["ceil"])
+slab("POCKET_B3", 13.01, 15.44, -2.34, -2.02, GZ, CH, M["ceil"]); slab("POCKET_MW", 1.36, 1.70, -12.92, -10.47, GZ, CH, M["ceil"])
 sheer_y("SHEER_w1", 3.60, -1.80, -1.10); sheer_y("SHEER_w2", 3.60, -8.30, -7.60)
 curtain("SHEER_b2a", 8.88, 9.45, -1.08, 0.012, GZ - 0.002, M["sheer"]); curtain("SHEER_b2b", 10.60, 11.15, -1.08, 0.012, GZ - 0.002, M["sheer"])
 curtain("SHEER_b3a", 13.08, 13.60, -2.12, 0.012, GZ - 0.002, M["sheer"]); curtain("SHEER_b3b", 14.85, 15.37, -2.12, 0.012, GZ - 0.002, M["sheer"])
@@ -95,7 +97,7 @@ sheer_y("SHEER_m1", 1.52, -11.05, -10.52); sheer_y("SHEER_m2", 1.52, -12.88, -12
 for i, (x, y) in enumerate([(4.4, -2.0), (6.4, -2.0), (4.4, -3.8), (6.4, -3.8), (4.4, -5.6), (6.6, -5.6), (4.4, -7.4), (6.6, -7.4), (5.5, -8.5),
                             (8.6, -8.4), (10.3, -8.4), (11.2, -6.0), (11.9, -7.2), (10.4, -10.0), (9.8, -1.8), (9.8, -3.6), (13.4, -3.0), (14.9, -4.2),
                             (12.6, -5.8), (14.3, -6.8), (14.4, -8.5), (12.45, -8.45), (9.4, -5.7), (9.0, -7.2), (7.2, -10.3), (6.4, -10.3),
-                            (2.4, -10.4), (4.4, -10.4), (2.4, -12.4), (4.4, -12.4), (6.65, -12.5), (8.2, -12.6)]):
+                            (2.4, -10.4), (4.4, -10.4), (2.4, -12.4), (4.4, -12.4), (6.62, -12.05), (8.2, -12.6)]):
     downlight(i, x, y)
 # ------------------------------------------------ kitchen: tall pantry + run on the north wall, sink run on the east wall, tall unit at its end
 slab("KIT_pantry", 4.33, 5.10, -1.62, -0.99, 0.0, CH - 0.001, M["oak"], part="KITCHEN", kind="built")
@@ -156,10 +158,10 @@ s = snap(); make_bed("C", 1.60, 2.00); place(s, 15.98, -3.50, 0)
 slab("TV_bed3", 12.210, 12.238, -4.15, -2.85, 1.00, 1.71, M["tvscreen"], bev=0.004, part="TV_bed3", kind="hung", d=Vector((-1, 0, 0)))
 wardrobe("b3", 13.39, 15.98, -5.64, -5.03, "+y", 4)
 # ------------------------------------------------ maid's room (single bed, headboard on the north wall)
-s = snap(); make_bed("D", 0.90, 1.90); drop(["NIGHTD_s", "VASE_nightD_s", "PENDANT_bedD_s"]); place(s, 15.11, -5.73, 90)
+s = snap(); make_bed("D", 0.90, 1.90); drop(["NIGHTD_s", "VASE_nightD_s", "PENDANT_bedD_s"]); place(s, 15.00, -5.73, 90)
 # ------------------------------------------------ master suite (bed on the south wall, TV on the north wall), walk-in wardrobe, bath
 s = snap(); make_bed("M", 1.80, 2.00); place(s, 3.40, -13.48, -90)
-slab("TV_master", 2.75, 4.05, -9.410, -9.382, 1.00, 1.71, M["tvscreen"], bev=0.004, part="TV_master", kind="hung", d=Vector((0, 1, 0)))
+slab("TV_master", 2.75, 4.05, -9.448, -9.421, 1.00, 1.71, M["tvscreen"], bev=0.004, part="TV_master", kind="hung", d=Vector((0, 1, 0)))
 wardrobe("wn", 5.48, 7.42, -9.62, -9.12, "-y", 3); wardrobe("ws", 5.48, 7.42, -11.55, -11.00, "+y", 3)
 s = snap(); make_vanity("MB", 1.5, 2); place(s, 8.15, -13.48 + 0.010, 0)
 s = snap(); make_wc("MB"); place(s, 9.03 - 0.010, -12.15, 90)
