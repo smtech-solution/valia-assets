@@ -206,14 +206,14 @@ fl.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>setMode(
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{if(MODE!=="walk"){MODE="walk";document.body.classList.remove("m-top","m-plan");fl.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.mode==="walk"));}}));
 tb.addEventListener("click",()=>{if(MODE!=="walk"&&tour){MODE="walk";document.body.classList.remove("m-top","m-plan");fl.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.mode==="walk"));}});
 const CUT=2.3,clip=new THREE.Plane(new THREE.Vector3(0,-1,0),CUT);
-let planG=null,hidden=[],clr=null;
+let planG=null,hidden=[],bgOld=null;
 const buildPlan=()=>{planG=new THREE.Group();const lm=new THREE.LineBasicMaterial({color:0xdbe8f8});scene.updateMatrixWorld(true);
   scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.visible&&grpOf(o)==="shell"&&!(o.material&&o.material.transparent)){const l=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,30),lm);l.matrixAutoUpdate=false;l.matrix.copy(o.matrixWorld);planG.add(l);}});
   planG.visible=false;scene.add(planG);};
-const enterTop=plan=>{if(!wasTop){wasTop=true;walkFov=cam.fov;r.clippingPlanes=[clip];clr=[r.getClearColor(new THREE.Color()).getHex(),r.getClearAlpha()];}
+const enterTop=plan=>{if(!wasTop){wasTop=true;walkFov=cam.fov;r.clippingPlanes=[clip];bgOld=bgOld||scene.background;}
   const o=scene.getObjectByName("outside");if(o)o.visible=false;
-  if(plan){if(!planG)buildPlan();if(!hidden.length)scene.traverse(m=>{if((m.isMesh)&&m.visible)hidden.push(m);});hidden.forEach(m=>m.visible=false);planG.visible=true;r.setClearColor(0x0f2540,1);}
-  else{hidden.forEach(m=>m.visible=true);hidden=[];if(planG)planG.visible=false;r.setClearColor(0x1c1813,1);if(o)o.visible=false;}};
+  if(plan){if(!planG)buildPlan();if(!hidden.length)scene.traverse(m=>{if((m.isMesh)&&m.visible)hidden.push(m);});hidden.forEach(m=>m.visible=false);planG.visible=true;scene.background=new THREE.Color(0x0f2540);}
+  else{hidden.forEach(m=>m.visible=true);hidden=[];if(planG)planG.visible=false;scene.background=new THREE.Color(0x1c1813);if(o)o.visible=false;}};
 let curPlan=null;
 const frameMode=()=>{
   if(MODE==="top"||MODE==="plan"){const plan=MODE==="plan";
@@ -224,7 +224,7 @@ const frameMode=()=>{
     cam.up.set(0,0,-1);cam.position.set(cx,Math.min(H,38),-cy);cam.lookAt(cx,0,-cy);cam.updateMatrixWorld();
     const w=innerWidth,h=innerHeight;
     NAMED.forEach((q,i)=>{const v=new THREE.Vector3((q[0]+q[1])/2,0.1,-(q[2]+q[3])/2).project(cam);const el=rlEls[i];el.style.left=((v.x+1)/2*w)+"px";el.style.top=((1-v.y)/2*h)+"px";});
-  }else if(wasTop){wasTop=false;curPlan=null;hidden.forEach(m=>m.visible=true);hidden=[];if(planG)planG.visible=false;r.clippingPlanes=[];if(clr)r.setClearColor(clr[0],clr[1]);const o=scene.getObjectByName("outside");if(o)o.visible=true;cam.up.set(0,1,0);cam.fov=walkFov;cam.updateProjectionMatrix();}
+  }else if(wasTop){wasTop=false;curPlan=null;hidden.forEach(m=>m.visible=true);hidden=[];if(planG)planG.visible=false;r.clippingPlanes=[];if(bgOld){scene.background=bgOld;bgOld=null;}const o=scene.getObjectByName("outside");if(o)o.visible=true;cam.up.set(0,1,0);cam.fov=walkFov;cam.updateProjectionMatrix();}
 };
 
 document.getElementById("enter").addEventListener("click",()=>{document.getElementById("load").classList.add("out");setTimeout(()=>{document.getElementById("load").style.display="none";tb.click();},900);});
