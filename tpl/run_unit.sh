@@ -22,8 +22,8 @@ step gates;   python3 qa.py -- unit=$U walkmap=0 > $D/qa.log 2>&1
 G=$(python3 -c "import json;r=json.load(open('$D/gates.json'));print(len(r['clash']),len(r['floating']),len(r['coplanar']))")
 W=$(grep -o "REACH_GATE.*" $D/walk.log)
 step prep;    python3 walkprep.py > $D/prep.log 2>&1
-step bake_shell; python3 walkbake.py -- grp=shell spp=64 > $D/bake_shell.log 2>&1
-step bake_furn;  python3 walkbake.py -- grp=furn spp=64 > $D/bake_furn.log 2>&1
+step bake_shell; python3 walkbake.py -- grp=shell spp=32 > $D/bake_shell.log 2>&1
+step bake_furn;  python3 walkbake.py -- grp=furn spp=32 > $D/bake_furn.log 2>&1
 step export;  python3 walkexport.py > $D/export.log 2>&1
 step lm;      python3 lmencode.py shell > $D/lm.log 2>&1; python3 lmencode.py furn >> $D/lm.log 2>&1
 step pano;    PANO=$P python3 outside.py > $D/pano.log 2>&1
