@@ -1,0 +1,241 @@
+{
+ "title": "<Project> <n> Bedroom Type <X> walk-through",
+ "h1": "<Project>, <Location> · <n> Bedroom Type <X>",
+ "sub": "<area> m² (<sq ft> sq ft) incl. balconies · built to the published floor plan",
+ "entry": [
+  10.45,
+  -10.4
+ ],
+ "pano": [
+  2.5,
+  -4.6,
+  1.5
+ ],
+ "rooms": [
+  [
+   9.45,
+   11.29,
+   -11.08,
+   -9.05,
+   "Foyer"
+  ],
+  [
+   7.6,
+   11.8,
+   -9.0,
+   -7.83,
+   ""
+  ],
+  [
+   3.5,
+   7.5,
+   -9.0,
+   -4.7,
+   "Living"
+  ],
+  [
+   3.5,
+   7.5,
+   -4.7,
+   -1.65,
+   "Kitchen + Dining"
+  ],
+  [
+   1.75,
+   3.24,
+   -8.33,
+   -0.83,
+   "Balcony"
+  ],
+  [
+   7.67,
+   10.46,
+   -7.72,
+   -6.64,
+   "Powder room"
+  ],
+  [
+   7.67,
+   10.46,
+   -6.53,
+   -4.95,
+   "Bath"
+  ],
+  [
+   10.6,
+   11.8,
+   -7.8,
+   -5.1,
+   ""
+  ],
+  [
+   8.3,
+   11.8,
+   -4.2,
+   -1.0,
+   "Bedroom 2"
+  ],
+  [
+   11.92,
+   13.29,
+   -6.48,
+   -5.04,
+   ""
+  ],
+  [
+   12.21,
+   15.95,
+   -5.0,
+   -2.05,
+   "Bedroom 3"
+  ],
+  [
+   11.92,
+   13.0,
+   -7.79,
+   -6.59,
+   ""
+  ],
+  [
+   12.01,
+   13.0,
+   -9.02,
+   -7.9,
+   "Laundry"
+  ],
+  [
+   13.11,
+   15.63,
+   -7.81,
+   -5.74,
+   "Maid's room"
+  ],
+  [
+   13.11,
+   15.63,
+   -9.02,
+   -7.94,
+   "Maid's bath"
+  ],
+  [
+   5.49,
+   8.69,
+   -10.99,
+   -9.63,
+   "Walk-in wardrobe"
+  ],
+  [
+   1.43,
+   5.36,
+   -13.47,
+   -9.43,
+   "Master"
+  ],
+  [
+   6.12,
+   9.02,
+   -13.47,
+   -11.71,
+   "Master bath"
+  ],
+  [
+   -0.3,
+   1.18,
+   -13.6,
+   -10.5,
+   "Master balcony"
+  ]
+ ],
+ "spots": [
+  [
+   "entry",
+   "Entrance",
+   10.45,
+   -10.4,
+   0
+  ],
+  [
+   "living",
+   "Living",
+   7.0,
+   -5.0,
+   138
+  ],
+  [
+   "kitchen",
+   "Kitchen + Dining",
+   6.9,
+   -4.6,
+   38
+  ],
+  [
+   "balcony",
+   "Balcony",
+   2.5,
+   -3.0,
+   150
+  ],
+  [
+   "master",
+   "Master bedroom",
+   5.0,
+   -10.0,
+   135
+  ],
+  [
+   "mbath",
+   "Master bath",
+   7.9,
+   -12.0,
+   180
+  ],
+  [
+   "bath",
+   "Bathroom",
+   10.0,
+   -5.9,
+   90
+  ],
+  [
+   "bed2",
+   "Bedroom 2",
+   11.2,
+   -4.3,
+   43
+  ],
+  [
+   "bed3",
+   "Bedroom 3",
+   12.6,
+   -4.6,
+   -52
+  ],
+  [
+   "maid",
+   "Maid's room",
+   13.6,
+   -7.2,
+   -49
+  ]
+ ],
+ "unit": "3 Bedroom Type C1",
+ "eye_height_m": 1.65,
+ "ceiling_height_m": 2.95,
+ "door_height_m": 2.4,
+ "floors": [
+  "Apartment level"
+ ],
+ "tour": [
+  "entry",
+  "living",
+  "kitchen",
+  "balcony",
+  "master",
+  "mbath",
+  "bath",
+  "bed2",
+  "bed3",
+  "maid"
+ ],
+ "_notes": "Metres, x east, y north, origin top-left of the plan crop. rooms [x0,x1,y0,y1,label] (label '' = unnamed box); spots [id,button label,x,y,yaw] yaw 0=north 90=west -90=east 180=south; tour = spot order. Mirror units add \"mirror\": <plan width m> and \"mirror_of\": \"<source unit>\" (no re-bake)."
+}
