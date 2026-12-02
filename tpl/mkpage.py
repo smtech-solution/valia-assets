@@ -11,7 +11,7 @@ t = open(os.path.join(os.path.dirname(__file__), "walk.html")).read()
 rep = {"__TITLE__": S["title"], "__H1__": S["h1"], "__SUB__": S["sub"], "__VB__": f"{x0:.2f} {-y1:.2f} {x1 - x0:.2f} {y1 - y0:.2f}",
        "__BUTTONS__": "".join(f'<button data-go="{s[0]}">{s[1]}</button>' for s in spots),
        "__SPOT__": json.dumps({s[0]: [s[2], s[3], s[4]] for s in spots}), "__ROOMS__": json.dumps(rooms), "__ENTRY__": json.dumps(entry),
-       "__PANO__": f"{pano[0]},{pano[2]},{-pano[1]}", "__UNIT__": S["unit"], "__FLOORS__": json.dumps(S["floors"])}
+       "__PANO__": f"{pano[0]},{pano[2]},{-pano[1]}", "__MIRROR__": json.dumps(M if S.get("mirror_of") else None), "__UNIT__": S["unit"], "__FLOORS__": json.dumps(S["floors"])}
 for k, v in rep.items(): t = t.replace(k, v)
 assert "__" not in t.replace("__go", "").replace("__state", "").replace("__ready", "").replace("__tour", ""), "unfilled placeholder"
 os.makedirs(out, exist_ok=True); open(os.path.join(out, "index.html"), "w").write(t); print("page", u, rep["__VB__"])

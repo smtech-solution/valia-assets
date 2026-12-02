@@ -39,31 +39,53 @@ def gates():
                 best = min(best, (loc - v).length); break
         lim = 0.004 if k in ("floor", "soft", "pendant", "drape") else 0.012
         if best > lim: rep["floating"].append([n, round(best, 4) if best < 9 else "no support"])
-    # 3) coplanar same-facing faces from different objects (the z-fighting cause), all meshes
-    buckets = {}
-    for n in names:
+    # 3) coplanar same-facing faces from different objects (the z-fighting cause), all meshes (numpy version of the same rule)
+    import numpy as np
+    N, C, DD, MN, MX, PI, OI, onames = [], [], [], [], [], [], [], []
+    for pi_, n in enumerate(names):
         for o in PARTS[n]["objs"]:
             if o.hide_render: continue
-            oe = o.evaluated_get(dg); me = oe.to_mesh(); mw = o.matrix_world; nm3 = mw.to_3x3().inverted().transposed()
-            for poly in me.polygons:
-                if poly.area < 1e-5: continue
-                nn = (nm3 @ poly.normal).normalized(); c = mw @ poly.center
-                pts = [mw @ me.vertices[vi].co for vi in poly.vertices]
-                dd = nn.dot(c); key = (round(nn.x, 2), round(nn.y, 2), round(nn.z, 2), round(dd / 0.002))
-                buckets.setdefault(key, []).append((n, o.name, nn, dd, [min(p[i] for p in pts) for i in range(3)], [max(p[i] for p in pts) for i in range(3)], c))
+            oe = o.evaluated_get(dg); me = oe.to_mesh()
+            if me is None: continue
+            P_ = len(me.polygons)
+            if P_:
+                mw = np.array(o.matrix_world); Rm = mw[:3, :3]; Tv = mw[:3, 3]; nm3 = np.linalg.inv(Rm).T
+                Vv = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", Vv); Vv = Vv.reshape(-1, 3).astype(np.float64) @ Rm.T + Tv
+                nr = np.empty(P_ * 3, np.float32); me.polygons.foreach_get("normal", nr)
+                ce = np.empty(P_ * 3, np.float32); me.polygons.foreach_get("center", ce)
+                ar = np.empty(P_, np.float32); me.polygons.foreach_get("area", ar)
+                ls = np.empty(P_, np.int32); me.polygons.foreach_get("loop_start", ls)
+                lv = np.empty(len(me.loops), np.int32); me.loops.foreach_get("vertex_index", lv)
+                nn = nr.reshape(-1, 3).astype(np.float64) @ nm3.T; nn /= np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-12)
+                cc = ce.reshape(-1, 3).astype(np.float64) @ Rm.T + Tv
+                LP = Vv[lv]; order = np.argsort(ls); keep = ar >= 1e-5
+                mn = np.minimum.reduceat(LP, ls[order], axis=0); mx = np.maximum.reduceat(LP, ls[order], axis=0)
+                inv = np.empty_like(order); inv[order] = np.arange(P_); mn = mn[inv]; mx = mx[inv]
+                oi = len(onames); onames.append(o.name)
+                N.append(nn[keep]); C.append(cc[keep]); DD.append((nn * cc).sum(1)[keep]); MN.append(mn[keep]); MX.append(mx[keep])
+                PI.append(np.full(keep.sum(), pi_)); OI.append(np.full(keep.sum(), oi))
             oe.to_mesh_clear()
-    seen = set()
-    for key, L in buckets.items():
-        cand = list(L)
-        for dk in (-1, 1): cand += buckets.get((key[0], key[1], key[2], key[3] + dk), [])
-        for i, A in enumerate(L):
-            for B in cand:
-                if A[1] == B[1] or A[0] == B[0]: continue
-                if A[2].dot(B[2]) < 0.999 or abs(A[2].dot(B[6]) - A[3]) > 0.0015 or abs(B[2].dot(A[6]) - B[3]) > 0.0015: continue
-                ax = max(range(3), key=lambda k: abs(A[2][k])); oth = [k for k in range(3) if k != ax]
-                if all(min(A[5][k], B[5][k]) - max(A[4][k], B[4][k]) > 0.001 for k in oth):
-                    pr = tuple(sorted((A[1], B[1])))
-                    if pr not in seen: seen.add(pr); rep["coplanar"].append(list(pr) + [[round(v, 3) for v in A[6]], [round(v, 3) for v in B[6]], [round(v, 2) for v in A[2]], round((A[6] - B[6]).length, 4)])
+    N = np.concatenate(N); C = np.concatenate(C); DD = np.concatenate(DD); MN = np.concatenate(MN); MX = np.concatenate(MX); PI = np.concatenate(PI); OI = np.concatenate(OI)
+    K = np.column_stack([np.round(N, 2) * 100, np.round(DD / 0.002)]).astype(np.int64)
+    buckets = {}
+    for i, k in enumerate(map(tuple, K)): buckets.setdefault(k, []).append(i)
+    buckets = {k: np.array(v) for k, v in buckets.items()}; seen = set()
+    for key, Lb in buckets.items():
+        cand = np.concatenate([Lb] + [buckets[k2] for dk in (-1, 1) if (k2 := key[:3] + (key[3] + dk,)) in buckets])
+        for s0 in range(0, len(Lb), 256):
+            A = Lb[s0:s0 + 256][:, None]; B = cand[None, :]
+            m = (OI[A] != OI[B]) & (PI[A] != PI[B]) & ((N[A] * N[B]).sum(-1) >= 0.999)
+            m &= np.abs((N[A] * C[B]).sum(-1) - DD[A]) <= 0.0015
+            m &= np.abs((N[B] * C[A]).sum(-1) - DD[B]) <= 0.0015
+            if not m.any(): continue
+            ia_, ib_ = np.nonzero(m); ia_ = A[ia_, 0]; ib_ = B[0, ib_]
+            ov = np.minimum(MX[ia_], MX[ib_]) - np.maximum(MN[ia_], MN[ib_]); ax_ = np.argmax(np.abs(N[ia_]), axis=1)
+            ov[np.arange(len(ax_)), ax_] = 1.0
+            ok = (ov > 0.001).all(1)
+            for ia, ib in zip(ia_[ok], ib_[ok]):
+                if True:
+                    pr = tuple(sorted((onames[OI[ia]], onames[OI[ib]])))
+                    if pr not in seen: seen.add(pr); rep["coplanar"].append(list(pr) + [[round(float(v), 3) for v in C[ia]], [round(float(v), 3) for v in C[ib]], [round(float(v), 2) for v in N[ia]], round(float(np.linalg.norm(C[ia] - C[ib])), 4)])
     return rep
 
 

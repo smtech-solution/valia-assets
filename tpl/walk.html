@@ -115,12 +115,12 @@ const LM={shell:lmTex("site/lm_shell.jpg"),furn:lmTex("site/lm_furn.jpg")};
 // outside view on a sphere well inside the far plane
 tl.load("site/outside.jpg",t=>{t.encoding=THREE.sRGBEncoding;const g=new THREE.SphereGeometry(30,64,32);g.scale(-1,1,1);
   const s=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,depthWrite:false}));s.rotation.y=Math.PI/2;s.position.set(__PANO__);s.renderOrder=-1;scene.add(s);});
-fetch("walk.json").then(x=>x.json()).then(w=>{G=w;const A=new Uint8Array(w.nx*w.ny);
+fetch("walk.json").then(x=>x.json()).then(w=>{if(MIRROR!==null){w.rows=w.rows.map(r=>r.split("").reverse().join(""));w.x0=MIRROR-w.x0-w.nx*w.step;}G=w;const A=new Uint8Array(w.nx*w.ny);
   const[si,sj]=cell(ENTRY[0],ENTRY[1]);const st=[[si,sj]];
   while(st.length){const[i,j]=st.pop();if(i<0||j<0||i>=w.nx||j>=w.ny)continue;const k=j*w.nx+i;if(A[k]||w.rows[j][i]!=="1")continue;A[k]=1;st.push([i+1,j],[i-1,j],[i,j+1],[i,j-1]);}
   REACH=A;for(const k in SPOT){const p=near(SPOT[k][0],SPOT[k][1]);if(p){SPOT[k][0]=p[0];SPOT[k][1]=p[1];}}const e=SPOT.entry;px=e[0];py=e[1];step();});
 
-const MIRRORS=[];
+const MIRRORS=[];const MIRROR=__MIRROR__;
 // mirrors: a reflection captured once from each mirror once everything has loaded
 const bakeMirrors=()=>{for(const o of MIRRORS){const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
   const nrm=sz.x<sz.z?new THREE.Vector3(Math.sign(px-c.x)||1,0,0):new THREE.Vector3(0,0,Math.sign(-py-c.z)||1);
@@ -142,7 +142,7 @@ new THREE.GLTFLoader().load("model.json",g=>{
   g.scene.traverse(o=>{if(!o.isMesh)return;
     if(o.geometry.attributes.uv2===undefined&&o.geometry.attributes.uv1)o.geometry.setAttribute("uv2",o.geometry.attributes.uv1);
     const mm=conv(o);o.material.dispose();o.material=mm;if(mm.transparent)o.renderOrder=2;});
-  scene.add(g.scene);step();document.getElementById("lt").textContent="Lighting the rooms";
+  if(MIRROR!==null){g.scene.scale.x=-1;g.scene.position.x=MIRROR;}scene.add(g.scene);step();document.getElementById("lt").textContent="Lighting the rooms";
 },e=>{if(e.total)document.getElementById("pi").style.width=(e.loaded/e.total*60)+"%";},()=>{document.getElementById("lt").textContent="The model could not load. Please refresh.";});
 
 const size=()=>{r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?85:70;cam.updateProjectionMatrix();};addEventListener("resize",size);size();
