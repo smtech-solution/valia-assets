@@ -15,7 +15,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#16120d;color:#f3ead9;font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
-.top{position:fixed;left:16px;top:14px;right:200px;pointer-events:none}
+.top{position:fixed;left:16px;top:66px;right:200px;pointer-events:none}
+#backall{position:fixed;left:14px;top:12px;z-index:50;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid rgba(243,234,217,.45);background:rgba(22,18,13,.78);backdrop-filter:blur(8px);color:#f3ead9;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+#backall:hover{border-color:#c4a06a;background:#c4a06a;color:#16120d}#backall:focus-visible{outline:3px solid #c4a06a;outline-offset:2px}
 h1{font:600 clamp(22px,3vw,34px)/1.05 "Cormorant Garamond",serif;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .sub{font-size:13px;opacity:.9;text-shadow:0 1px 6px rgba(0,0,0,.5);margin:2px 0 0}
 .panel{background:rgba(22,18,13,.62);backdrop-filter:blur(8px);border:1px solid rgba(243,234,217,.18);border-radius:14px}
@@ -42,13 +44,14 @@ button:hover{border-color:#c4a06a}button:focus-visible{outline:3px solid #c4a06a
 #floors button{min-height:36px;font-size:13px;padding:6px 12px}#floors button.on{background:#c4a06a;color:#16120d;border-color:#c4a06a}
 #tour.on{background:#c4a06a;color:#16120d}
 #prog{width:220px;height:3px;background:#3a3127;margin:14px auto 0;border-radius:3px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:#c4a06a}
-.foot{position:fixed;left:16px;top:70px;font-size:12px;opacity:.75;max-width:360px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.foot{position:fixed;left:16px;top:122px;font-size:12px;opacity:.75;max-width:360px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 @media(max-width:640px){.top{right:16px}#mini{top:auto;bottom:74px;right:14px;width:104px}.foot{display:none}#help{display:none}
 .bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;left:14px;right:14px;transform:none;max-width:none;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}.bar button{flex:none}
 #joy{bottom:84px;left:16px;width:120px;height:120px}}
 </style>
 </head>
 <body>
+<a id="backall" href="../">&#8592; Back to all units</a>
 <canvas id="c" aria-label="Walkable 3D model of the apartment"></canvas>
 <div class="top"><h1>Valia, Dubai Creek Harbour · 3 Bedroom Type C1</h1><p class="sub">157.42 m² (1,694.45 sq ft) incl. balconies · built to the published floor plan</p></div>
 <p class="foot">Concept visualisation by SM Tech Services. Furniture, finishes and the view are indicative.</p>
