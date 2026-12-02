@@ -81,3 +81,4 @@ A twin inherits checks 1 to 7 from its source when the source passed them (state
 ## 7. Change log (method changes only)
 - v1: written from the rebuild of one unit and its mirrored twin.
 - v2: after a desk check (a fresh chat read only this file and listed every guess): added the missing paths, working directory and environment variable, script arguments, the kit-copy gotcha, bake defaults (`spp=32` explicit, denoise option), twin prerequisites and what `mirror_unit.sh` does, who the founder is and what needs a yes, where the standards live, model switching, and the checks a twin inherits.
+- v3: second desk check: added default branch and remote lookup, bake command and fallback path, shell tool timeout, unit index rule, who picks furniture and entry, top-model delegation rule, Playwright install, explicit `UD` export, tour order, shafts excluded from reach, repo-root rule, twin data changes (`unit` too), status-line format and fallback.
