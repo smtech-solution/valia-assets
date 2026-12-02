@@ -11,7 +11,7 @@ python3 -c "import bpy" 2>/dev/null || pip install --break-system-packages -q bp
 [ -f /tmp/t3/package/build/three.min.js ] || (mkdir -p /tmp/t3 && cd /tmp/t3 && npm pack three@0.128.0 -q >/dev/null 2>&1 && tar xzf three-0.128.0.tgz)
 cd /home/user/u; export UD=$D
 P=$(python3 - <<EOF
-import sys; sys.path.insert(0, "$R/tpl"); from units import U; s = U["$U"]; p = list(s["pano"]); m = s.get("mirror")
+import sys; import json; s = json.load(open("$R/data/$U.json")); p = list(s["pano"]); m = s.get("mirror")
 if m is not None: p[0] = m - p[0]
 print(",".join(str(v) for v in p))
 EOF
@@ -37,3 +37,5 @@ EOF
 python3 $R/tpl/mkpage.py $U $D > /dev/null
 step test;    T=$(cd $D && python3 $R/tpl/route_test.py $D 2>&1 | grep -o "frames.*" | head -1)
 echo "$U gates(clash,float,coplanar)=$G $W lm=$(ls $D/site | tr '\n' ' ') test: $T" > $D/SUMMARY; step done
+# copy the publishable page into the repo working folder (publishing only reads files under the working folder)
+mkdir -p $R/$U/site && cp $D/index.html $D/model.json $D/walk.json $R/$U/ && cp $D/site/*.jpg $R/$U/site/

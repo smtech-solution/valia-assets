@@ -1,0 +1,131 @@
+{
+ "title": "Valia 1 Bedroom Type B walk-through",
+ "h1": "Valia, Dubai Creek Harbour \u00b7 1 Bedroom Type B",
+ "sub": "75.89 m\u00b2 (816.88 sq ft) incl. balcony \u00b7 built to the published floor plan",
+ "entry": [
+  5.05,
+  -7.5
+ ],
+ "pano": [
+  4.4,
+  0.8,
+  1.5
+ ],
+ "rooms": [
+  [
+   0.58,
+   4.34,
+   -4.75,
+   -0.1,
+   "Bedroom"
+  ],
+  [
+   4.43,
+   8.13,
+   -4.75,
+   -0.1,
+   "Living"
+  ],
+  [
+   4.43,
+   8.13,
+   -7.83,
+   -4.75,
+   "Kitchen"
+  ],
+  [
+   0.58,
+   2.36,
+   -7.83,
+   -4.85,
+   "Bath"
+  ],
+  [
+   2.46,
+   4.4,
+   -6.04,
+   -4.85,
+   ""
+  ],
+  [
+   2.46,
+   3.9,
+   -6.9,
+   -6.04,
+   ""
+  ],
+  [
+   4.03,
+   5.6,
+   -7.83,
+   -6.04,
+   ""
+  ],
+  [
+   1.27,
+   7.57,
+   0.06,
+   1.56,
+   "Balcony"
+  ]
+ ],
+ "spots": [
+  [
+   "entry",
+   "Entrance",
+   5.05,
+   -7.5,
+   0
+  ],
+  [
+   "living",
+   "Living",
+   5.0,
+   -4.4,
+   -45
+  ],
+  [
+   "kitchen",
+   "Kitchen",
+   5.0,
+   -5.2,
+   -135
+  ],
+  [
+   "bed",
+   "Bedroom",
+   3.7,
+   -4.3,
+   45
+  ],
+  [
+   "bath",
+   "Bathroom",
+   2.9,
+   -5.4,
+   90
+  ],
+  [
+   "balcony",
+   "Balcony",
+   4.4,
+   0.8,
+   -90
+  ]
+ ],
+ "unit": "1 Bedroom Type B",
+ "eye_height_m": 1.65,
+ "ceiling_height_m": 2.95,
+ "door_height_m": 2.4,
+ "floors": [
+  "Apartment level"
+ ],
+ "tour": [
+  "entry",
+  "living",
+  "kitchen",
+  "bed",
+  "bath",
+  "balcony"
+ ]
+}

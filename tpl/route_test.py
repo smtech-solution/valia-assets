@@ -15,6 +15,18 @@ async def main():
             await rt.abort()
         await pg.route("**/*",route); await pg.goto("http://x/index.html")
         await pg.wait_for_function("window.__ready&&window.__ready()",timeout=240000)
+        await pg.screenshot(path="/tmp/t_title.jpg",type="jpeg",quality=70)
+        await pg.click("#enter"); await pg.wait_for_timeout(1500)
+        tb=0; seen=set(); rooms_seen=set()
+        for _ in range(500):
+            s=await pg.evaluate("window.__state()")
+            if not s["ok"]: tb+=1
+            seen.add(s["tour"]); rooms_seen.add(s["room"])
+            if len(seen)>=4: break
+            await pg.wait_for_timeout(80)
+        await pg.screenshot(path="/tmp/t_tour.jpg",type="jpeg",quality=70)
+        print("tour stops",sorted(seen),"rooms",sorted(r for r in rooms_seen if r),"tour out-of-bounds",tb)
+        await pg.keyboard.press("Shift")
         rooms=await pg.evaluate("[...document.querySelectorAll('[data-go]')].map(b=>b.dataset.go)")
         order=rooms[1:]+rooms[::-1]
         bad=0;frames=0;res=[]

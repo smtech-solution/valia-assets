@@ -1,0 +1,191 @@
+{
+ "title": "Valia 2 Bedroom Type A2 walk-through",
+ "h1": "Valia, Dubai Creek Harbour \u00b7 2 Bedroom Type A2",
+ "sub": "116.37 m\u00b2 (1,252.60 sq ft) incl. balcony \u00b7 built to the published floor plan",
+ "entry": [
+  6.05,
+  -8.6
+ ],
+ "pano": [
+  14.1,
+  -2.75,
+  1.5
+ ],
+ "rooms": [
+  [
+   8.29,
+   13.25,
+   -5.0,
+   -0.91,
+   "Living"
+  ],
+  [
+   4.29,
+   8.29,
+   -5.0,
+   -0.51,
+   "Kitchen"
+  ],
+  [
+   0.22,
+   4.12,
+   -5.05,
+   -1.55,
+   "Master"
+  ],
+  [
+   0.22,
+   2.75,
+   -6.85,
+   -5.05,
+   ""
+  ],
+  [
+   0.22,
+   3.27,
+   -9.0,
+   -6.95,
+   "Bath"
+  ],
+  [
+   2.85,
+   6.92,
+   -6.33,
+   -5.05,
+   ""
+  ],
+  [
+   3.5,
+   5.16,
+   -8.0,
+   -6.42,
+   "WC"
+  ],
+  [
+   5.26,
+   6.92,
+   -9.0,
+   -6.33,
+   ""
+  ],
+  [
+   4.29,
+   5.14,
+   -5.14,
+   -4.3,
+   ""
+  ],
+  [
+   7.0,
+   9.9,
+   -6.93,
+   -5.11,
+   ""
+  ],
+  [
+   7.0,
+   9.82,
+   -9.0,
+   -7.02,
+   "Bath"
+  ],
+  [
+   9.91,
+   13.25,
+   -9.0,
+   -5.11,
+   "Bed 2"
+  ],
+  [
+   13.31,
+   14.91,
+   -8.9,
+   -0.55,
+   "Balcony"
+  ]
+ ],
+ "spots": [
+  [
+   "entry",
+   "Entrance",
+   6.05,
+   -8.6,
+   0
+  ],
+  [
+   "living",
+   "Living",
+   9.2,
+   -4.4,
+   -45
+  ],
+  [
+   "kitchen",
+   "Kitchen",
+   8.1,
+   -4.5,
+   75
+  ],
+  [
+   "master",
+   "Master bedroom",
+   3.6,
+   -4.5,
+   45
+  ],
+  [
+   "mbath",
+   "Master bath",
+   2.4,
+   -6.5,
+   180
+  ],
+  [
+   "bed2",
+   "Bedroom 2",
+   10.4,
+   -5.7,
+   -135
+  ],
+  [
+   "bath2",
+   "Bathroom 2",
+   8.6,
+   -6.5,
+   -150
+  ],
+  [
+   "powder",
+   "Powder room",
+   6.0,
+   -7.25,
+   90
+  ],
+  [
+   "balcony",
+   "Balcony",
+   14.1,
+   -5.0,
+   0
+  ]
+ ],
+ "mirror": 15.1,
+ "unit": "2 Bedroom Type A2",
+ "eye_height_m": 1.65,
+ "ceiling_height_m": 2.95,
+ "door_height_m": 2.4,
+ "floors": [
+  "Apartment level"
+ ],
+ "tour": [
+  "entry",
+  "living",
+  "kitchen",
+  "master",
+  "mbath",
+  "bed2",
+  "bath2",
+  "powder",
+  "balcony"
+ ]
+}
