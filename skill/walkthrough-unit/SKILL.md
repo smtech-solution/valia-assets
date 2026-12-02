@@ -23,7 +23,7 @@ Method only. The accepted reference is a photoreal, baked-lighting walk-through 
 - [ ] Furniture list per room (catalogue models in `kit/ph`; add a model there rather than modelling it by hand).
 - [ ] Entry point, outside-view point (a living-room or balcony position, 1.5 m high) and the compass facing of the main glazing.
 - [ ] Optional: reference photos. They guide style only; they never replace the plan.
-- [ ] Source unit name if this is a mirrored twin, and its plan width in metres (the mirror constant).
+- [ ] Source unit name if this is a mirrored twin, and the mirror constant (step 13).
 - [ ] Picker section and card label for the unit; the picker artifact URL (`tpl/picker_url.txt`).
 
 ## 2. Who does what (cost control)
@@ -46,7 +46,7 @@ Batch units that share a base (a unit and its mirror; units that share a furnitu
 10. **Visual review (top model),** one contact sheet: no black or blown surfaces, nothing floating or inside a wall, correct finishes, outside view present, labels match rooms.
 11. **Publish.** Copy `index.html`, `model.json`, `walk.json`, `site/*.jpg` into `<unit>/` in the repo, commit, push (pull first), publish those files as a new private artifact titled "<Project> <n> Bedroom Type <X> walk-through". Remove any old files of a replaced attempt from the folder first.
 12. **Picker.** `python3 tpl/add_to_picker.py "<section>" "<label>" "<sub line>" <url>`, then publish `picker/index.html` to the picker artifact. If the picker is shared with people (`read` is not `owner`), prepare the edit but wait for the founder's yes before republishing, and say so.
-13. **Mirrored twin instead of steps 3 to 7:** add `data/<twin>.json` as a copy of the source with `"mirror": <plan width m>` and `"mirror_of": "<source>"`, then `bash tpl/mirror_unit.sh <twin> <source>`. It reuses the source model, walk map and lightmaps (mirrored at load) and flips the outside panorama; nothing is baked. Then steps 8 to 12.
+13. **Mirrored twin instead of steps 3 to 7:** add `data/<twin>.json` as a copy of the source with `"mirror": <M>` (M = smallest x0 plus largest x1 over the source `rooms`, rounded to 0.05 m; the twin plan is that mirror about x = M/2) and `"mirror_of": "<source>"`, then `bash tpl/mirror_unit.sh <twin> <source>`. It reuses the source model, walk map and lightmaps (mirrored at load) and flips the outside panorama; nothing is baked. Then steps 8 to 12.
 14. **Log:** status line with the link and the checks; update this file's change log; reply with the link and the check table. Last line of every reply: `Ran in: cloud / machine (why) | Model | Time taken | Rough cost | Checks: pass/fail`.
 
 ## 4. Fix recipes (from real failures)
